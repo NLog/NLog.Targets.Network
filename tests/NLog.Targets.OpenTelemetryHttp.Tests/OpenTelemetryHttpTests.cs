@@ -605,7 +605,7 @@ namespace NLog.Targets.OpenTelemetryHttp.Tests
                 {
                     Url = $"http://127.0.0.1:{server.Port}/v1/logs",
                     Layout = "${message}",
-                    TraceContext = NLog.Layouts.Layout<System.Diagnostics.ActivityContext?>.FromMethod(l => new System.Diagnostics.ActivityContext(System.Diagnostics.ActivityTraceId.CreateFromString(expectedTraceId.AsSpan()), System.Diagnostics.ActivitySpanId.CreateFromString(expectedSpanId.AsSpan()), System.Diagnostics.ActivityTraceFlags.Recorded)),
+                    ActivityContext = NLog.Layouts.Layout<System.Diagnostics.ActivityContext?>.FromMethod(l => new System.Diagnostics.ActivityContext(System.Diagnostics.ActivityTraceId.CreateFromString(expectedTraceId.AsSpan()), System.Diagnostics.ActivitySpanId.CreateFromString(expectedSpanId.AsSpan()), System.Diagnostics.ActivityTraceFlags.Recorded)),
                 };
 
                 using (var logFactory = BuildLogFactory(target))
@@ -653,7 +653,7 @@ namespace NLog.Targets.OpenTelemetryHttp.Tests
                 {
                     Url = $"http://127.0.0.1:{server.Port}/v1/logs",
                     Layout = "${message}",
-                    TraceContext = "",
+                    ActivityContext = "",
                 };
 
                 using (var logFactory = BuildLogFactory(target))

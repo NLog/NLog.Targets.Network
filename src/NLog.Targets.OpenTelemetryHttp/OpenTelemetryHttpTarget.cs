@@ -110,7 +110,7 @@ namespace NLog.Targets
         /// Gets or sets the layout used to populate the OTLP LogRecord TraceId, SpanId and Flags fields.
         /// </summary>
         /// <remarks>Default: Activity.Current Context on the logging thread. Returns null when neither TraceId nor SpanId is available.</remarks>
-        public Layout<System.Diagnostics.ActivityContext?>? TraceContext { get; set; } = Layout<System.Diagnostics.ActivityContext?>.FromMethod(static evt => ResolveActivityContext());
+        public Layout<System.Diagnostics.ActivityContext?>? ActivityContext { get; set; } = Layout<System.Diagnostics.ActivityContext?>.FromMethod(static evt => ResolveActivityContext());
 
         private static System.Diagnostics.ActivityContext? ResolveActivityContext()
         {
@@ -142,7 +142,7 @@ namespace NLog.Targets
 
             _serializer = new OtlpProtobufSerializer
             {
-                TraceContext = TraceContext,
+                ActivityContext = ActivityContext,
                 MaxRecursionDepth = maxRecursionDepth,
                 MaxItemsPerCollection = maxItemsPerCollection,
             };
