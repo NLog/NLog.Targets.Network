@@ -96,8 +96,7 @@ NLog.LogManager.Setup().LoadConfiguration(builder =>
 | ------------------------ | ------------------------------ | -----------------------------------------------------------------------------|
 | _url_                    | `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` | OTLP/HTTP endpoint URL. Falls back to `OTEL_EXPORTER_OTLP_ENDPOINT`, with `/v1/logs` appended to the generic endpoint. |
 | _layout_                 | `${message}`                   | Layout used to populate the OpenTelemetry `LogRecord.Body` field.            |
-| _traceId_                | `${activity:property=TraceId}` | Layout used to populate the OpenTelemetry `LogRecord.TraceId` field.         |
-| _spanId_                 | `${activity:property=SpanId}`  | Layout used to populate the OpenTelemetry `LogRecord.SpanId` field.          |
+| _activityContext_        | `Activity.Current.Context`     | Layout of type `ActivityContext` for `LogRecord.TraceId`, `LogRecord.SpanId` and `LogRecord.Flags` fields. |
 | _includeEventProperties_ | `true`                         | Includes NLog event properties as OpenTelemetry log attributes.              |
 | _maxRecursionDepth_      | `2`                            | Max nested depth when serializing dictionaries and collections as structured OpenTelemetry values. |
 | _maxItemsPerCollection_  | `1000`                         | Max number of items serialized from an individual collection. Additional items are omitted. |

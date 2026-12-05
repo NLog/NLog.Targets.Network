@@ -56,11 +56,8 @@ namespace NLog.Internal
         public int MaxItemsPerCollection { get; set; } = 1000;
         public int MaxRecursionDepth { get; set; } = 2;
 
-        /// <summary>Gets or sets the layout for capturing the W3C TraceId for each LogRecord (Hexadecimal String: 32 chars).</summary>
-        public Layout<System.Diagnostics.ActivityTraceId?>? TraceId { get; set; }
-
-        /// <summary>Gets or sets the layout for capturing the W3C SpanId for each LogRecord (Hexadecimal String: 16 chars).</summary>
-        public Layout<System.Diagnostics.ActivitySpanId?>? SpanId { get; set; }
+        /// <summary>Gets or sets the layout for capturing the W3C TraceId, SpanId and TraceFlags for each LogRecord.</summary>
+        public Layout<System.Diagnostics.ActivityContext?>? ActivityContext { get; set; }
 
         /// <summary>
         /// Returns an <see cref="OtlpLogRecordBuilder"/> that writes a single OTLP
@@ -108,6 +105,7 @@ namespace NLog.Internal
             const int LogRecordSeverityTextField = 3;   // string
             const int LogRecordBodyField = 5;           // AnyValue
             const int LogRecordAttributesField = 6;     // repeated KeyValue
+            const int LogRecordFlagsField = 8;          // fixed32
             const int LogRecordTraceIdField = 9;        // bytes
             const int LogRecordSpanIdField = 10;        // bytes
             const int LogRecordEventNameField = 12;     // string
@@ -185,16 +183,20 @@ namespace NLog.Internal
                 }
             }
 
-            // trace_id (field 9) and span_id (field 10)
-            var traceId = TraceId?.RenderValue(logEvent);
-            if (traceId.HasValue)
+            var activityContext = ActivityContext?.RenderValue(logEvent);
+            if (activityContext.HasValue)
             {
-                WriteTraceIdField(stream, LogRecordTraceIdField, traceId.Value);
-            }
-            var spanId = SpanId?.RenderValue(logEvent);
-            if (spanId.HasValue)
-            {
-                WriteSpanIdField(stream, LogRecordSpanIdField, spanId.Value);
+                var context = activityContext.Value;
+
+                // flags (field 8) only has meaning together with a trace_id
+                if (context.TraceId != default && context.TraceFlags != System.Diagnostics.ActivityTraceFlags.None)
+                {
+                    WriteFixed32Field(stream, LogRecordFlagsField, (uint)context.TraceFlags & 0xFF);
+                }
+
+                // trace_id (field 9) and span_id (field 10)
+                WriteTraceIdField(stream, LogRecordTraceIdField, context.TraceId);
+                WriteSpanIdField(stream, LogRecordSpanIdField, context.SpanId);
             }
 
             if (!string.IsNullOrEmpty(eventNameValue))
@@ -667,6 +669,23 @@ namespace NLog.Internal
         {
             WriteTag(stream, fieldNumber, WireType.Varint);
             WriteVarint(stream, value);
+        }
+
+        private static void WriteFixed32Field(MemoryStream stream, int fieldNumber, uint value)
+        {
+            WriteTag(stream, fieldNumber, WireType.Fixed32);
+#if NET || NETSTANDARD2_1_OR_GREATER
+            var pos = (int)stream.Position;
+            stream.SetLength(pos + 4);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(stream.GetBuffer().AsSpan(pos, 4), value);
+            stream.Position = pos + 4;
+#else
+            for (int i = 0; i < 4; i++)
+            {
+                stream.WriteByte((byte)(value & 0xFF));
+                value >>= 8;
+            }
+#endif
         }
 
         private static void WriteFixed64Field(MemoryStream stream, int fieldNumber, ulong value)

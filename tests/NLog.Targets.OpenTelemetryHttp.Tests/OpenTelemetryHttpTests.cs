@@ -605,8 +605,7 @@ namespace NLog.Targets.OpenTelemetryHttp.Tests
                 {
                     Url = $"http://127.0.0.1:{server.Port}/v1/logs",
                     Layout = "${message}",
-                    TraceId = NLog.Layouts.Layout<System.Diagnostics.ActivityTraceId?>.FromMethod(l => System.Diagnostics.ActivityTraceId.CreateFromString(expectedTraceId.AsSpan())),
-                    SpanId = NLog.Layouts.Layout<System.Diagnostics.ActivitySpanId?>.FromMethod(l => System.Diagnostics.ActivitySpanId.CreateFromString(expectedSpanId.AsSpan())),
+                    ActivityContext = NLog.Layouts.Layout<System.Diagnostics.ActivityContext?>.FromMethod(l => new System.Diagnostics.ActivityContext(System.Diagnostics.ActivityTraceId.CreateFromString(expectedTraceId.AsSpan()), System.Diagnostics.ActivitySpanId.CreateFromString(expectedSpanId.AsSpan()), System.Diagnostics.ActivityTraceFlags.Recorded)),
                 };
 
                 using (var logFactory = BuildLogFactory(target))
@@ -633,6 +632,10 @@ namespace NLog.Targets.OpenTelemetryHttp.Tests
                 Assert.Equal(2, spanId.WireType);
                 Assert.Equal(8, spanId.Data.Length);
                 Assert.Equal(expectedSpanId, ToHex(spanId.Data));
+
+                // flags = field 8 (fixed32), W3C Recorded = 1
+                var flags = fields.GetField(8);
+                Assert.Equal(5, flags.WireType);
             }
         }
 
@@ -650,8 +653,7 @@ namespace NLog.Targets.OpenTelemetryHttp.Tests
                 {
                     Url = $"http://127.0.0.1:{server.Port}/v1/logs",
                     Layout = "${message}",
-                    TraceId = "",
-                    SpanId = "",
+                    ActivityContext = "",
                 };
 
                 using (var logFactory = BuildLogFactory(target))

@@ -368,7 +368,7 @@ namespace NLog.Targets.OpenTelemetryHttp.Tests
             const string traceIdHex = "0af7651916cd43dd8448eb211c80319c";
             var serializer = new OtlpProtobufSerializer
             {
-                TraceId = NLog.Layouts.Layout<System.Diagnostics.ActivityTraceId?>.FromMethod(l => System.Diagnostics.ActivityTraceId.CreateFromString(traceIdHex.AsSpan()))
+                ActivityContext = NLog.Layouts.Layout<System.Diagnostics.ActivityContext?>.FromMethod(l => new System.Diagnostics.ActivityContext(System.Diagnostics.ActivityTraceId.CreateFromString(traceIdHex.AsSpan()), default, System.Diagnostics.ActivityTraceFlags.None))
             };
             var logEvent = LogEventInfo.Create(LogLevel.Info, "Logger", "msg");
 
@@ -390,7 +390,7 @@ namespace NLog.Targets.OpenTelemetryHttp.Tests
             const string spanIdHex = "b7ad6b7169203331";
             var serializer = new OtlpProtobufSerializer
             {
-                SpanId = NLog.Layouts.Layout<System.Diagnostics.ActivitySpanId?>.FromMethod(l => System.Diagnostics.ActivitySpanId.CreateFromString(spanIdHex.AsSpan())),
+                ActivityContext = NLog.Layouts.Layout<System.Diagnostics.ActivityContext?>.FromMethod(l => new System.Diagnostics.ActivityContext(default, System.Diagnostics.ActivitySpanId.CreateFromString(spanIdHex.AsSpan()), System.Diagnostics.ActivityTraceFlags.None)),
             };
             var logEvent = LogEventInfo.Create(LogLevel.Info, "Logger", "msg");
 
@@ -411,8 +411,7 @@ namespace NLog.Targets.OpenTelemetryHttp.Tests
         {
             var serializer = new OtlpProtobufSerializer
             {
-                TraceId = NLog.Layouts.Layout<System.Diagnostics.ActivityTraceId?>.FromMethod(l => default(System.Diagnostics.ActivityTraceId?)),
-                SpanId = NLog.Layouts.Layout<System.Diagnostics.ActivitySpanId?>.FromMethod(l => default(System.Diagnostics.ActivitySpanId?)),
+                ActivityContext = NLog.Layouts.Layout<System.Diagnostics.ActivityContext?>.FromMethod(l => default(System.Diagnostics.ActivityContext?)),
             };
             var logEvent = LogEventInfo.Create(LogLevel.Info, "Logger", "msg");
 

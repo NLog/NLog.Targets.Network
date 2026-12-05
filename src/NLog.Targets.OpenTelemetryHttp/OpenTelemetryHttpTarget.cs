@@ -107,16 +107,18 @@ namespace NLog.Targets
         public IList<TargetPropertyWithContext> ResourceAttributes { get; set; } = new List<TargetPropertyWithContext>();
 
         /// <summary>
-        /// Gets or sets the layout used to populate the OTLP LogRecord TraceId field.
+        /// Gets or sets the layout used to populate the OTLP LogRecord TraceId, SpanId and Flags fields.
         /// </summary>
-        /// <remarks>Default: <c>${activity:property=TraceId}</c> — captures Activity.Current TraceId on the logging thread.</remarks>
-        public Layout<System.Diagnostics.ActivityTraceId?>? TraceId { get; set; } = Layout<System.Diagnostics.ActivityTraceId?>.FromMethod(static evt => System.Diagnostics.Activity.Current?.TraceId is System.Diagnostics.ActivityTraceId activityTraceId && !ReferenceEquals(EmptyTraceIdToHexString, activityTraceId.ToHexString()) ? activityTraceId : null);
+        /// <remarks>Default: Activity.Current Context on the logging thread. Returns null when neither TraceId nor SpanId is available.</remarks>
+        public Layout<System.Diagnostics.ActivityContext?>? ActivityContext { get; set; } = Layout<System.Diagnostics.ActivityContext?>.FromMethod(static evt => ResolveActivityContext());
 
-        /// <summary>
-        /// Gets or sets the layout used to populate the OTLP LogRecord SpanId field.
-        /// </summary>
-        /// <remarks>Default: <c>${activity:property=SpanId}</c> — captures Activity.Current SpanId on the logging thread.</remarks>
-        public Layout<System.Diagnostics.ActivitySpanId?>? SpanId { get; set; } = Layout<System.Diagnostics.ActivitySpanId?>.FromMethod(static evt => System.Diagnostics.Activity.Current?.SpanId is System.Diagnostics.ActivitySpanId activitySpanId && !ReferenceEquals(EmptySpanIdToHexString, activitySpanId.ToHexString()) ? activitySpanId : null);
+        private static System.Diagnostics.ActivityContext? ResolveActivityContext()
+        {
+            var context = System.Diagnostics.Activity.Current?.Context;
+            if (context.HasValue && (!ReferenceEquals(EmptyTraceIdToHexString, context.Value.TraceId.ToHexString()) || !ReferenceEquals(EmptySpanIdToHexString, context.Value.SpanId.ToHexString())))
+                return context;
+            return null;
+        }
 
         /// <summary>
         /// Gets or sets the maximum recursion depth allowed during reflection.
@@ -140,8 +142,7 @@ namespace NLog.Targets
 
             _serializer = new OtlpProtobufSerializer
             {
-                TraceId = TraceId,
-                SpanId = SpanId,
+                ActivityContext = ActivityContext,
                 MaxRecursionDepth = maxRecursionDepth,
                 MaxItemsPerCollection = maxItemsPerCollection,
             };
