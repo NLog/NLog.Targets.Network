@@ -186,6 +186,11 @@ namespace NLog.Internal
             var activityContext = ActivityContext?.RenderValue(logEvent);
             if (activityContext.HasValue)
             {
+                var context = activityContext.Value;
+
+                // flags (field 8) only has meaning together with a trace_id
+                if (context.TraceId != default && context.TraceFlags != System.Diagnostics.ActivityTraceFlags.None)
+                {
                     WriteFixed32Field(stream, LogRecordFlagsField, (uint)context.TraceFlags & 0xFF);
                 }
 
