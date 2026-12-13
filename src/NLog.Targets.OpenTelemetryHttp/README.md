@@ -81,11 +81,11 @@ When using [NLog.Extensions.Logging](https://www.nuget.org/packages/NLog.Extensi
 ```csharp
 var logger = NLog.LogManager.Setup().LoadConfiguration(cfg => {
     cfg.ForLogger()
-       .FilterMinLevel(NLog.LogLevel.Info)
-       .WriteTo(new NLog.Targets.OpenTelemetryHttpTarget
-       {
-           Url = "http://localhost:4318/v1/logs"
-       });
+        .FilterMinLevel(NLog.LogLevel.Info)
+        .WriteTo(new NLog.Targets.OpenTelemetryHttpTarget
+        {
+            Url = "http://localhost:4318/v1/logs"
+        });
 }).GetCurrentClassLogger();
 ```
 
