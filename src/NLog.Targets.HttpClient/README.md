@@ -35,9 +35,11 @@ LogManager.Setup().SetupExtensions(ext => {
 });
 ```
 
-## Configuration Example
+## Configuration Examples
 
 `HttpClient` and [JsonLayout](https://github.com/NLog/NLog/wiki/JsonLayout) can be used together to send structured log events to HTTP endpoints that accept JSON or newline-delimited JSON (NDJSON), including log collectors such as Fluentd, Fluent Bit, Logstash, and Vector.
+
+### NLog.config
 
 ```xml
 <nlog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
@@ -48,16 +50,16 @@ LogManager.Setup().SetupExtensions(ext => {
 <targets>
   <target xsi:type="HttpClient"
     name="http"
-    url="http://localhost:9880/logs_api"
+    url="https://example.com:9880/logs_api"
     contentType="application/x-ndjson"
     batchSize="100">
     <header name="User-Agent" layout="NLog-Http-${appdomain:friendly}" />
     <layout xsi:type="JsonLayout" includeEventProperties="true">
       <attribute name="timestamp" layout="${date:format=o:universalTime=true}" />
-      <attribute name="hostname" layout="${hostname}" />
-      <attribute name="application" layout="${processname}" />
       <attribute name="level" layout="${level}" />
       <attribute name="message" layout="${message:withException=true}" />
+      <attribute name="hostname" layout="${hostname}" />
+      <attribute name="application" layout="${processname}" />
     </layout>
   </target>
 </targets>
@@ -66,6 +68,71 @@ LogManager.Setup().SetupExtensions(ext => {
     <logger name="*" minlevel="Info" writeTo="http" />
 </rules>
 </nlog>
+```
+
+### appsettings.json
+
+Requires the [NLog.Extensions.Logging](https://www.nuget.org/packages/NLog.Extensions.Logging) package (or NLog.Extensions.Hosting) to load the `NLog` section.
+
+```json
+{
+  "NLog": {
+    "extensions": [
+      { "assembly": "NLog.Targets.HttpClient" }
+    ],
+    "targets": {
+      "http": {
+        "type": "HttpClient",
+        "url": "https://example.com:9880/logs_api",
+        "contentType": "application/x-ndjson",
+        "batchSize": 100,
+        "headers": [
+          { "name": "User-Agent", "layout": "NLog-Http-${appdomain:friendly}" }
+        ],
+        "layout": {
+          "type": "JsonLayout",
+          "includeEventProperties": true,
+          "attributes": [
+            { "name": "timestamp", "layout": "${date:format=o:universalTime=true}" },
+            { "name": "level", "layout": "${level}" },
+            { "name": "message", "layout": "${message:withException=true}" },
+            { "name": "hostname", "layout": "${hostname}" },
+            { "name": "application", "layout": "${processname}" }
+          ]
+        }
+      }
+    },
+    "rules": [
+      { "logger": "*", "minLevel": "Info", "writeTo": "http" }
+    ]
+  }
+}
+```
+
+### Fluent Configuration API
+```csharp
+var logger = NLog.LogManager.Setup().LoadConfiguration(cfg => {
+    cfg.ForLogger()
+        .FilterMinLevel(NLog.LogLevel.Info)
+        .WriteTo(new NLog.Targets.HttpClientTarget
+        {
+            Url = "https://example.com:9880/logs_api",
+            BatchSize = 100,
+            ContentType = "application/x-ndjson",
+            Layout = new NLog.Layouts.JsonLayout
+            {
+                IncludeEventProperties = true,
+                Attributes =
+                {
+                    new JsonAttribute("timestamp", "${date:format=o:universalTime=true}"),
+                    new JsonAttribute("level", "${level}"),
+                    new JsonAttribute("message", "${message:withException=true}"),
+                    new JsonAttribute("hostname", "${hostname}"),
+                    new JsonAttribute("application", "${processname}"),
+                }
+            }
+        });
+}).GetCurrentClassLogger();
 ```
 
 ## Parameters
