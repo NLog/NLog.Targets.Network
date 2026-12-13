@@ -135,7 +135,7 @@ var logger = NLog.LogManager.Setup().LoadConfiguration(cfg => {
 }).GetCurrentClassLogger();
 ```
 
-## Parameters
+## Configuration Parameters
 
 | Parameter                | Default             | Description                                                                       |
 | ------------------------ | ------------------- | ----------------------------------------------------------------------------------|
@@ -147,7 +147,7 @@ var logger = NLog.LogManager.Setup().LoadConfiguration(cfg => {
 
 | Batching and Retry       | Default             | Description                                                                       |
 | ------------------------ | ------------------- | ----------------------------------------------------------------------------------|
-| _batchSize_              | `1`                 | Maximum number of log events to send in a single HTTP payload. Increase on high-latency connections. |
+| _batchSize_              | `1`                 | Maximum number of log events per HTTP request payload. Increase on high-latency connections. |
 | _compress_               | `None`              | Optional compression of the HTTP request payload. Supports `None`, `GZip`, and `GZipFast`. |
 | _lineEnding_             | `LF`                | Line separator used between log events when batching.                             |
 | _batchAsJsonArray_       | `false`             | Wraps batched log events in a JSON array instead of separating them with `lineEnding`. |
