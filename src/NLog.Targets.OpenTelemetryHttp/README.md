@@ -89,7 +89,7 @@ var logger = NLog.LogManager.Setup().LoadConfiguration(cfg => {
 }).GetCurrentClassLogger();
 ```
 
-## Parameters
+## Configuration Parameters
 
 | Parameter                | Default                        | Description                                                                  |
 | ------------------------ | ------------------------------ | -----------------------------------------------------------------------------|
@@ -108,7 +108,7 @@ var logger = NLog.LogManager.Setup().LoadConfiguration(cfg => {
 
 | Batching and Retry       | Default             | Description                                                                       |
 | ------------------------ | ------------------- | ----------------------------------------------------------------------------------|
-| _batchSize_              | `200`               | Maximum number of log events to send in a single HTTP payload.                    |
+| _batchSize_              | `200`               | Maximum number of log events per HTTP request payload.                            |
 | _compress_               | `None`              | Optional compression of the OTLP/HTTP request payload. Supports `None`, `GZip`, and `GZipFast`. |
 | _maxPayloadSizeBytes_    | `40960`             | Maximum payload size in bytes before splitting into multiple HTTP requests when using `batchSize`. |
 | _taskDelayMilliseconds_  | `50`                | Delay before processing queued log events. Increasing value can improve batching. |
